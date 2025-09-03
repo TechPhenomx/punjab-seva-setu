@@ -15,6 +15,7 @@ import {
   Clock,
   Award
 } from "lucide-react";
+import { Link } from "react-router-dom";
 import heroImage from "@/assets/punjab-hero.jpg";
 
 const Index = () => {
@@ -91,8 +92,8 @@ const Index = () => {
             <Button size="lg" variant="secondary" className="text-lg px-8 py-6">
               Explore Services
             </Button>
-            <Button size="lg" variant="outline" className="text-lg px-8 py-6 border-white text-white hover:bg-white hover:text-primary">
-              Citizen Login
+            <Button size="lg" variant="outline" className="text-lg px-8 py-6 border-white text-white hover:bg-white hover:text-primary" asChild>
+              <Link to="/login">Citizen Login</Link>
             </Button>
           </div>
         </div>

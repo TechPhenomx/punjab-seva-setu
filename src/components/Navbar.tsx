@@ -1,6 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { Shield, User, Menu, X } from "lucide-react";
 import { useState } from "react";
+import { Link } from "react-router-dom";
 
 const Navbar = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -36,12 +37,14 @@ const Navbar = () => {
 
           {/* Auth Buttons */}
           <div className="hidden md:flex items-center space-x-3">
-            <Button variant="outline" className="border-white text-white hover:bg-white hover:text-primary">
-              Login
+            <Button variant="outline" className="border-white text-white hover:bg-white hover:text-primary" asChild>
+              <Link to="/login">Login</Link>
             </Button>
-            <Button variant="secondary">
-              <User className="h-4 w-4 mr-2" />
-              Sign Up
+            <Button variant="secondary" asChild>
+              <Link to="/signup">
+                <User className="h-4 w-4 mr-2" />
+                Sign Up
+              </Link>
             </Button>
           </div>
 
@@ -75,12 +78,14 @@ const Navbar = () => {
                 Contact
               </a>
               <div className="flex flex-col space-y-2 pt-4 border-t border-white/20">
-                <Button variant="outline" className="border-white text-white hover:bg-white hover:text-primary">
-                  Login
+                <Button variant="outline" className="border-white text-white hover:bg-white hover:text-primary" asChild>
+                  <Link to="/login">Login</Link>
                 </Button>
-                <Button variant="secondary">
-                  <User className="h-4 w-4 mr-2" />
-                  Sign Up
+                <Button variant="secondary" asChild>
+                  <Link to="/signup">
+                    <User className="h-4 w-4 mr-2" />
+                    Sign Up
+                  </Link>
                 </Button>
               </div>
             </div>

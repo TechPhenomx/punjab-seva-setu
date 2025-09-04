@@ -1,5 +1,5 @@
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import Navbar from "@/components/Navbar";
 import ServiceCard from "@/components/ServiceCard";
 import { 
@@ -13,57 +13,103 @@ import {
   Shield,
   CheckCircle,
   Clock,
-  Award
+  Award,
+  LucideIcon
 } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import heroImage from "@/assets/punjab-hero.jpg";
+import { useEffect } from "react";
+
+interface Service {
+  title: string;
+  description: string;
+  icon: LucideIcon;
+  category: string;
+  route: string;
+}
+
+interface Stat {
+  number: string;
+  label: string;
+  icon: LucideIcon;
+}
 
 const Index = () => {
-  const services = [
+  const navigate = useNavigate();
+
+  const services: Service[] = [
     {
       title: "Birth Certificate",
       description: "Apply for official birth certificate online with digital verification",
       icon: FileText,
-      category: "Civil"
+      category: "Civil",
+      route: "/birth-certificate",
     },
     {
-      title: "Property Registration",
+      title: "Caste Certificate",
       description: "Register your property documents and get digital certificates",
       icon: Home,
-      category: "Property"
+      category: "Property",
+      route: "/caste-certificate",
     },
     {
-      title: "Driving License",
+      title: "Income Certificate",
       description: "Apply for new driving license or renew existing license",
       icon: Car,
-      category: "Transport"
+      category: "Transport",
+      route: "/income-certificate",
     },
     {
-      title: "Education Certificate",
+      title: "Vidhwa Pension",
       description: "Get verified education certificates and transcripts",
       icon: GraduationCap,
-      category: "Education"
+      category: "Education",
+      route: "/vidhwa-pension",
     },
     {
-      title: "Health Card",
+      title: "Pm Kisan",
       description: "Apply for government health insurance and medical benefits",
       icon: Heart,
-      category: "Health"
+      category: "Health",
+      route: "/pm-kisan",
     },
     {
-      title: "Business License",
+      title: "Fasal Bima Yojana",
       description: "Register new business and get required permits",
       icon: Building,
-      category: "Business"
+      category: "Business",
+      route: "/fasal-bima",
     }
   ];
 
-  const stats = [
+  const stats: Stat[] = [
     { number: "500K+", label: "Citizens Served", icon: Users },
     { number: "50+", label: "Digital Services", icon: Shield },
     { number: "99.8%", label: "Success Rate", icon: CheckCircle },
     { number: "24/7", label: "Service Availability", icon: Clock }
   ];
+
+  // 🔹 Auto redirect after login
+  useEffect(() => {
+    const isLoggedIn = localStorage.getItem("token");
+    const redirectPath = localStorage.getItem("redirectPath");
+
+    if (isLoggedIn && redirectPath) {
+      localStorage.removeItem("redirectPath");
+      navigate(redirectPath);
+    }
+  }, [navigate]);
+
+  // 🔹 Handle service navigation
+  const handleServiceClick = (route: string) => {
+    const isLoggedIn = localStorage.getItem("token");
+    if (!isLoggedIn) {
+      localStorage.setItem("redirectPath", route); // Save intended path
+      navigate("/login");
+    } else {
+      navigate(route);
+    }
+  };
 
   return (
     <div className="min-h-screen bg-background">
@@ -89,11 +135,21 @@ const Index = () => {
             Access all government services online. Fast, secure, and available 24/7 for Punjab citizens.
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center animate-fade-in">
-            <Button size="lg" variant="secondary" className="text-lg px-8 py-6">
+            <Button
+              size="lg"
+              variant="secondary"
+              className="text-lg px-8 py-6"
+              onClick={() => handleServiceClick("/services")} // ✅ Check login
+            >
               Explore Services
             </Button>
-            <Button size="lg" variant="outline" className="text-lg px-8 py-6 border-white text-white hover:bg-white hover:text-primary" asChild>
-              <Link to="/login">Citizen Login</Link>
+            <Button
+              size="lg"
+              variant="outline"
+              className="text-lg px-8 py-6 border-white text-white hover:bg-white hover:text-primary"
+              asChild
+            >
+              <Link to="/login" style={{ color: "#f55a00" }}>Citizen Login</Link>
             </Button>
           </div>
         </div>
@@ -132,16 +188,15 @@ const Index = () => {
           
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
             {services.map((service, index) => (
-              <div key={index} className="animate-fade-in" style={{ animationDelay: `${index * 100}ms` }}>
+              <div
+                key={index}
+                className="animate-fade-in cursor-pointer"
+                style={{ animationDelay: `${index * 100}ms` }}
+                onClick={() => handleServiceClick(service.route)} // ✅ Check login
+              >
                 <ServiceCard {...service} />
               </div>
             ))}
-          </div>
-
-          <div className="text-center mt-12">
-            <Button size="lg" className="bg-gradient-primary hover:opacity-90 shadow-button">
-              View All Services
-            </Button>
           </div>
         </div>
       </section>

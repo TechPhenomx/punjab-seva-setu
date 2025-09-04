@@ -1,10 +1,18 @@
 import { Button } from "@/components/ui/button";
 import { Shield, User, Menu, X } from "lucide-react";
-import { useState } from "react";
-import { Link } from "react-router-dom";
+import { useState, useEffect } from "react";
+import { Link, useNavigate } from "react-router-dom";
 
 const Navbar = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [isLogged, setIsLogged] = useState(false);
+  const navigate = useNavigate();
+
+  // Check login status on mount
+  useEffect(() => {
+    const loggedIn = localStorage.getItem("isLoggedIn") === "true";
+    setIsLogged(loggedIn);
+  }, []);
 
   return (
     <nav className="bg-gradient-primary shadow-lg sticky top-0 z-50">
@@ -21,31 +29,49 @@ const Navbar = () => {
 
           {/* Desktop Navigation */}
           <div className="hidden md:flex items-center space-x-6">
-            <a href="/" className="text-white hover:text-primary-light transition-colors">
+            <Link to="/" className="text-white hover:text-primary-light transition-colors">
               Home
-            </a>
-            <a href="/services" className="text-white hover:text-primary-light transition-colors">
+            </Link>
+            <Link to="/services" className="text-white hover:text-primary-light transition-colors">
               Services
-            </a>
-            <a href="/about" className="text-white hover:text-primary-light transition-colors">
+            </Link>
+            <Link to="/about" className="text-white hover:text-primary-light transition-colors">
               About
-            </a>
-            <a href="/contact" className="text-white hover:text-primary-light transition-colors">
+            </Link>
+            <Link to="/contact" className="text-white hover:text-primary-light transition-colors">
               Contact
-            </a>
+            </Link>
           </div>
 
-          {/* Auth Buttons */}
+          {/* Auth Buttons / Profile */}
           <div className="hidden md:flex items-center space-x-3">
-            <Button variant="outline" className="border-white text-white hover:bg-white hover:text-primary" asChild>
-              <Link to="/login">Login</Link>
-            </Button>
-            <Button variant="secondary" asChild>
-              <Link to="/signup">
+            {!isLogged ? (
+              <>
+                <Button
+                  variant="outline"
+                  className="border-white text-white hover:bg-white hover:text-primary"
+                  asChild
+                >
+                  <Link to="/login" style={{ color: "#f55a00" }}>
+                    Login
+                  </Link>
+                </Button>
+                <Button variant="secondary" asChild>
+                  <Link to="/register">
+                    <User className="h-4 w-4 mr-2" />
+                    Register
+                  </Link>
+                </Button>
+              </>
+            ) : (
+              <Button
+                variant="secondary"
+                onClick={() => navigate("/profile")}
+              >
                 <User className="h-4 w-4 mr-2" />
-                Sign Up
-              </Link>
-            </Button>
+                Profile
+              </Button>
+            )}
           </div>
 
           {/* Mobile Menu Button */}
@@ -65,28 +91,48 @@ const Navbar = () => {
         {isMenuOpen && (
           <div className="md:hidden bg-white/10 backdrop-blur-sm rounded-lg m-4 p-4">
             <div className="flex flex-col space-y-3">
-              <a href="/" className="text-white hover:text-primary-light transition-colors py-2">
+              <Link to="/" className="text-white hover:text-primary-light transition-colors py-2">
                 Home
-              </a>
-              <a href="/services" className="text-white hover:text-primary-light transition-colors py-2">
+              </Link>
+              <Link to="/services" className="text-white hover:text-primary-light transition-colors py-2">
                 Services
-              </a>
-              <a href="/about" className="text-white hover:text-primary-light transition-colors py-2">
+              </Link>
+              <Link to="/about" className="text-white hover:text-primary-light transition-colors py-2">
                 About
-              </a>
-              <a href="/contact" className="text-white hover:text-primary-light transition-colors py-2">
+              </Link>
+              <Link to="/contact" className="text-white hover:text-primary-light transition-colors py-2">
                 Contact
-              </a>
+              </Link>
+
               <div className="flex flex-col space-y-2 pt-4 border-t border-white/20">
-                <Button variant="outline" className="border-white text-white hover:bg-white hover:text-primary" asChild>
-                  <Link to="/login">Login</Link>
-                </Button>
-                <Button variant="secondary" asChild>
-                  <Link to="/signup">
+                {!isLogged ? (
+                  <>
+                    <Button
+                      variant="outline"
+                      className="border-white text-white hover:bg-white hover:text-primary"
+                      asChild
+                    >
+                      <Link to="/login">Login</Link>
+                    </Button>
+                    <Button variant="secondary" asChild>
+                      <Link to="/signup">
+                        <User className="h-4 w-4 mr-2" />
+                        Sign Up
+                      </Link>
+                    </Button>
+                  </>
+                ) : (
+                  <Button
+                    variant="secondary"
+                    onClick={() => {
+                      navigate("/profile");
+                      setIsMenuOpen(false);
+                    }}
+                  >
                     <User className="h-4 w-4 mr-2" />
-                    Sign Up
-                  </Link>
-                </Button>
+                    Profile
+                  </Button>
+                )}
               </div>
             </div>
           </div>

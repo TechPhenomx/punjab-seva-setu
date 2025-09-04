@@ -57,7 +57,15 @@ const Service = () => {
   const [selectedLanguage, setSelectedLanguage] = useState("English");
   const [searchQuery, setSearchQuery] = useState("");
   const { toast } = useToast();
-
+  let isSearch=false
+  function isSearchtrue() {
+    if (isSearch){
+      isSearch=false;
+    }
+    else{
+      isSearch
+    }
+  }
   const filteredServices = (services: any[]) => {
     if (!searchQuery) return services;
     return services.filter(service => 
@@ -118,7 +126,8 @@ const Service = () => {
   return (
     <div className="min-h-screen bg-background">
       <Navbar />
-
+      {/* Search Bar */}
+ 
       {/* Hero Section */}
       <section className="relative h-[80vh] flex items-center justify-center overflow-hidden">
         <div className="absolute inset-0 bg-cover bg-center bg-no-repeat" style={{ backgroundImage: `url(${heroImage})` }}>
@@ -126,9 +135,34 @@ const Service = () => {
         </div>
         <div className="relative z-10 text-center text-white max-w-4xl mx-auto px-4">
           <h1 className="text-5xl md:text-7xl font-bold mb-6 animate-fade-in">
-            Punjab Government
+            Punjab ONE
+            
             <span className="block text-3xl md:text-4xl font-normal mt-2 opacity-90">Digital Services Portal</span>
           </h1>
+           <div className="container mx-auto px-4 py-4">
+  <div className="relative max-w-2xl mx-auto flex items-center border border-gray-300 rounded-lg overflow-hidden">
+    {/* Search icon */}
+    <Search className="ml-3 text-gray-400 h-4 w-4" />
+
+    {/* Input field */}
+    <input
+      type="text"
+      placeholder="Search services..."
+      className="w-full px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none text-gray-900 placeholder-gray-400"
+value={searchQuery}
+      onChange={(e) => setSearchQuery(e.target.value)}
+    />
+
+    {/* Mic button */}
+    <button
+      type="button"
+      className="p-2 text-gray-500 hover:text-blue-600"
+      onClick={startListening}
+    >
+      <Mic className="h-5 w-5" />
+    </button>
+  </div>
+</div>
           <p className="text-xl md:text-2xl mb-8 opacity-90 max-w-2xl mx-auto animate-fade-in">
             Access all government services online. Fast, secure, and available 24/7 for Punjab citizens.
           </p>
@@ -180,31 +214,7 @@ const Service = () => {
         </Button>
       </div>
 
-      {/* Search Bar */}
-  <div className="container mx-auto px-4 py-4">
-  <div className="relative max-w-2xl mx-auto flex items-center border border-gray-300 rounded-lg overflow-hidden">
-    {/* Search icon */}
-    <Search className="ml-3 text-gray-400 h-4 w-4" />
 
-    {/* Input field */}
-    <input
-      type="text"
-      placeholder="Search services..."
-      className="w-full px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none"
-      value={searchQuery}
-      onChange={(e) => setSearchQuery(e.target.value)}
-    />
-
-    {/* Mic button */}
-    <button
-      type="button"
-      className="p-2 text-gray-500 hover:text-blue-600"
-      onClick={startListening}
-    >
-      <Mic className="h-5 w-5" />
-    </button>
-  </div>
-</div>
 
 
       {/* Services Section */}

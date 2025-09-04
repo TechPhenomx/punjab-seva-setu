@@ -1,4 +1,5 @@
 import { Button } from "@/components/ui/button";
+import React, { useState } from 'react';
 import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import Navbar from "@/components/Navbar";
 import ServiceCard from "@/components/ServiceCard";
@@ -14,7 +15,11 @@ import {
   CheckCircle,
   Clock,
   Award,
-  LucideIcon
+  LucideIcon,
+   MapPin,
+  Languages,
+  Search,
+  Mic 
 } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import heroImage from "@/assets/punjab-hero.jpg";
@@ -36,7 +41,9 @@ interface Stat {
 
 const Index = () => {
   const navigate = useNavigate();
-
+    const [selectedLocation, setSelectedLocation] = useState("Delhi");
+    const [selectedLanguage, setSelectedLanguage] = useState("English");
+  const [searchQuery, setSearchQuery] = useState("");
   const services: Service[] = [
     {
       title: "Birth Certificate",
@@ -88,7 +95,12 @@ const Index = () => {
     { number: "99.8%", label: "Success Rate", icon: CheckCircle },
     { number: "24/7", label: "Service Availability", icon: Clock }
   ];
-
+  const filteredServices = services.filter(
+    (service) =>
+      service.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      service.description.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      service.category.toLowerCase().includes(searchQuery.toLowerCase())
+  );
   // 🔹 Auto redirect after login
   useEffect(() => {
     const isLoggedIn = localStorage.getItem("token");
@@ -99,7 +111,26 @@ const Index = () => {
       navigate(redirectPath);
     }
   }, [navigate]);
+ const startListening = () => {
+  const SpeechRecognition = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
+  if (!SpeechRecognition) {
+    alert("Your browser does not support Speech Recognition. Please use Chrome or Edge.");
+    return;
+  }
 
+  const recognition = new SpeechRecognition();
+ 
+  recognition.lang = "en-US"; // set language (can change to "hi-IN" for Hindi)
+  recognition.interimResults = false;
+
+  recognition.onresult = (event: any) => {
+    const transcript = event.results[0][0].transcript;
+      console.log("🎤 Voice input:", transcript);
+    setSearchQuery(transcript);
+  };
+
+  recognition.start();
+};
   // 🔹 Handle service navigation
   const handleServiceClick = (route: string) => {
     const isLoggedIn = localStorage.getItem("token");
@@ -114,7 +145,7 @@ const Index = () => {
   return (
     <div className="min-h-screen bg-background">
       <Navbar />
-      
+
       {/* Hero Section */}
       <section className="relative h-[80vh] flex items-center justify-center overflow-hidden">
         <div 
@@ -126,11 +157,35 @@ const Index = () => {
         
         <div className="relative z-10 text-center text-white max-w-4xl mx-auto px-4">
           <h1 className="text-5xl md:text-7xl font-bold mb-6 animate-fade-in">
-            Punjab Government
+            Punjab ONE
             <span className="block text-3xl md:text-4xl font-normal mt-2 opacity-90">
               Digital Services Portal
             </span>
           </h1>
+                  <div className="container mx-auto px-4 py-4">
+  <div className="relative max-w-2xl mx-auto flex items-center border border-gray-300 rounded-lg overflow-hidden">
+    {/* Search icon */}
+    <Search className="ml-3 text-gray-400 h-4 w-4" />
+
+    {/* Input field */}
+    <input
+      type="text"
+      placeholder="Search services..."
+      className="w-full px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none"
+      value={searchQuery}
+      onChange={(e) => setSearchQuery(e.target.value)}
+    />
+
+    {/* Mic button */}
+    <button
+      type="button"
+      className="p-2 text-gray-500 hover:text-blue-600"
+      onClick={startListening}
+    >
+      <Mic className="h-5 w-5" />
+    </button>
+  </div>
+</div>
           <p className="text-xl md:text-2xl mb-8 opacity-90 max-w-2xl mx-auto animate-fade-in">
             Access all government services online. Fast, secure, and available 24/7 for Punjab citizens.
           </p>
@@ -186,18 +241,18 @@ const Index = () => {
             </p>
           </div>
           
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {services.map((service, index) => (
-              <div
-                key={index}
-                className="animate-fade-in cursor-pointer"
-                style={{ animationDelay: `${index * 100}ms` }}
-                onClick={() => handleServiceClick(service.route)} // ✅ Check login
-              >
-                <ServiceCard {...service} />
-              </div>
-            ))}
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+        {filteredServices.map((service, index) => (
+          <div
+            key={index}
+            className="animate-fade-in cursor-pointer"
+            style={{ animationDelay: `${index * 100}ms` }}
+            onClick={() => handleServiceClick(service.route)}
+          >
+            <ServiceCard {...service} />
           </div>
+        ))}
+      </div>
         </div>
       </section>
 

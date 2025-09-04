@@ -9,7 +9,8 @@ import {
   Clock,
   MapPin,
   Languages,
-  Search
+  Search,
+  Mic 
 } from "lucide-react";
 import { Link } from "react-router-dom";
 import heroImage from "@/assets/punjab-hero.jpg";
@@ -74,6 +75,27 @@ const Service = () => {
       </CardContent>
     </Card>
   );
+
+  const startListening = () => {
+  const SpeechRecognition = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
+  if (!SpeechRecognition) {
+    alert("Your browser does not support Speech Recognition. Please use Chrome or Edge.");
+    return;
+  }
+
+  const recognition = new SpeechRecognition();
+ 
+  recognition.lang = "en-US"; // set language (can change to "hi-IN" for Hindi)
+  recognition.interimResults = false;
+
+  recognition.onresult = (event: any) => {
+    const transcript = event.results[0][0].transcript;
+      console.log("🎤 Voice input:", transcript);
+    setSearchQuery(transcript);
+  };
+
+  recognition.start();
+};
 
   const ServiceSection = ({ title, services }: { title: string; services: any[] }) => (
     <div className="mb-8">
@@ -159,18 +181,31 @@ const Service = () => {
       </div>
 
       {/* Search Bar */}
-      <div className="container mx-auto px-4 py-4">
-        <div className="relative max-w-2xl mx-auto">
-          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
-          <input
-            type="text"
-            placeholder="Search services..."
-            className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-          />
-        </div>
-      </div>
+  <div className="container mx-auto px-4 py-4">
+  <div className="relative max-w-2xl mx-auto flex items-center border border-gray-300 rounded-lg overflow-hidden">
+    {/* Search icon */}
+    <Search className="ml-3 text-gray-400 h-4 w-4" />
+
+    {/* Input field */}
+    <input
+      type="text"
+      placeholder="Search services..."
+      className="w-full px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none"
+      value={searchQuery}
+      onChange={(e) => setSearchQuery(e.target.value)}
+    />
+
+    {/* Mic button */}
+    <button
+      type="button"
+      className="p-2 text-gray-500 hover:text-blue-600"
+      onClick={startListening}
+    >
+      <Mic className="h-5 w-5" />
+    </button>
+  </div>
+</div>
+
 
       {/* Services Section */}
       <section className="py-20">
@@ -182,16 +217,44 @@ const Service = () => {
             </p>
           </div>
 
-          {searchQuery ? (
+{searchQuery ? (
             <div className="mb-6">
-              <h2 className="text-xl font-bold text-gray-800 mb-4">Search Results for "{searchQuery}"</h2>
-              <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-                {Object.values(servicesData).flatMap(services => 
-                  filteredServices(services).slice(0, 4).map(service => (
-                    <ServiceCard key={service.id} service={service} />
-                  ))
-                )}
-              </div>
+              <h2 className="text-xl font-bold text-gray-800 mb-4">
+                Search Results for "{searchQuery}"
+              </h2>
+
+              {(() => {
+                // Step 1: Log the original data
+                console.log('🔹 Raw servicesData:', servicesData);
+                console.log('🔹 Search Query:', searchQuery);
+
+                // Step 2: Extract all arrays and flatten them into one array
+                const flattenedData = Object.values(servicesData).flat();
+                console.log('🔹 Flattened Services Array:', flattenedData);
+
+                // Step 3: Filter services by search query (case insensitive)
+                const filteredData = flattenedData.filter(service =>
+                  service.title?.toLowerCase().includes(searchQuery.toLowerCase())
+                );
+                console.log('🔹 Filtered Services:', filteredData);
+
+                // Step 4: Limit results to the first 4
+                const finalData = filteredData.slice(0, 4);
+                console.log('🔹 Final Services (First 4):', finalData);
+
+                // Step 5: Render results
+                return (
+                  <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+                    {finalData.length > 0 ? (
+                      finalData.map(service => (
+                        <ServiceCard key={service.id} service={service} />
+                      ))
+                    ) : (
+                      <p className="text-gray-600">No results found.</p>
+                    )}
+                  </div>
+                );
+              })()}
             </div>
           ) : (
             <>

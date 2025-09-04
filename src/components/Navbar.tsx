@@ -27,10 +27,10 @@ const Navbar = () => {
             <a href="/services" className="text-white hover:text-primary-light transition-colors">
               Services
             </a>
-            <a href="/about" className="text-white hover:text-primary-light transition-colors">
+            <a href="#About" className="text-white hover:text-primary-light transition-colors">
               About
             </a>
-            <a href="/contact" className="text-white hover:text-primary-light transition-colors">
+            <a href="#Footer" className="text-white hover:text-primary-light transition-colors">
               Contact
             </a>
           </div>

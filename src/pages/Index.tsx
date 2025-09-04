@@ -119,7 +119,7 @@ const Index = () => {
       </section>
 
       {/* Services Section */}
-      <section className="py-20">
+      <section className="py-20" id="About">
         <div className="max-w-7xl mx-auto px-4">
           <div className="text-center mb-16">
             <h2 className="text-4xl font-bold text-foreground mb-4">
@@ -196,7 +196,7 @@ const Index = () => {
       </section>
 
       {/* Footer */}
-      <footer className="bg-accent text-white py-12">
+      <footer className="bg-accent text-white py-12" id="Footer">
         <div className="max-w-7xl mx-auto px-4">
           <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
             <div>
